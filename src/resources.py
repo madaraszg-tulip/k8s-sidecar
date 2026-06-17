@@ -196,6 +196,13 @@ def list_resources(label, label_value, target_folder, request_url, request_metho
         item = _resources_object_map[resource].get(key)
         metadata = item.metadata
 
+        # Only reconcile removals for the namespace we just listed. The cache is
+        # global, but in list mode list_resources() is called once per namespace,
+        # so a single-namespace listing must not delete resources cached for the
+        # other configured namespaces (they're absent from this call's exist_keys).
+        if namespace != "ALL" and metadata.namespace != namespace:
+            continue
+
         logger.debug(f"Removing {resource}: {metadata.namespace}/{metadata.name}")
 
         if resource == RESOURCE_CONFIGMAP:
